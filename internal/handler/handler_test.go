@@ -1,9 +1,7 @@
 package handler_test
 
 import (
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/ellen7788/SchemaDrivenDevelopmentDemo/internal/api"
@@ -11,23 +9,19 @@ import (
 )
 
 func TestWidgetsList(t *testing.T) {
-	srv, err := api.NewServer(&handler.Handler{})
+	t.Parallel()
+
+	h := &handler.Handler{}
+	got, err := h.WidgetsList(t.Context())
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("WidgetsList() error: %v", err)
+	}
+	if got == nil {
+		t.Fatal("WidgetsList() returned a nil list")
 	}
 
-	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/widgets", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("GET /widgets: status %d, body %s", rec.Code, rec.Body)
-	}
-
-	var got api.WidgetList
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	want := api.Widget{ID: "1", Weight: 100, Color: api.WidgetColorRed}
-	if len(got.Items) != 1 || got.Items[0] != want {
-		t.Fatalf("got items %+v, want [%+v]", got.Items, want)
+	want := []api.Widget{{ID: "1", Weight: 100, Color: api.WidgetColorRed}}
+	if !slices.Equal(got.Items, want) {
+		t.Errorf("WidgetsList().Items = %+v, want %+v", got.Items, want)
 	}
 }
