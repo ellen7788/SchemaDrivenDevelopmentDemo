@@ -4,8 +4,12 @@ using Http;
 @service(#{ title: "Widget Service" })
 namespace DemoService;
 
+@format("uuid")
+scalar WidgetId extends string;
+
 model Widget {
-  id: string;
+  id: WidgetId;
+  @minValue(1)
   weight: int32;
   color: "red" | "blue";
 }
@@ -21,7 +25,7 @@ model Error {
 }
 
 model AnalyzeResult {
-  id: string;
+  id: WidgetId;
   analysis: string;
 }
 
@@ -31,14 +35,14 @@ interface Widgets {
   /** List widgets */
   @get list(): WidgetList | Error;
   /** Read widgets */
-  @get read(@path id: string): Widget | Error;
+  @get read(@path id: WidgetId): Widget | Error;
   /** Create a widget */
   @post create(@body body: Widget): Widget | Error;
   /** Update a widget */
-  @patch update(@path id: string, @body body: MergePatchUpdate<Widget>): Widget | Error;
+  @patch update(@path id: WidgetId, @body body: MergePatchUpdate<Widget>): Widget | Error;
   /** Delete a widget */
-  @delete delete(@path id: string): void | Error;
+  @delete delete(@path id: WidgetId): void | Error;
 
   /** Analyze a widget */
-  @route("{id}/analyze") @post analyze(@path id: string): AnalyzeResult | Error;
+  @route("{id}/analyze") @post analyze(@path id: WidgetId): AnalyzeResult | Error;
 }

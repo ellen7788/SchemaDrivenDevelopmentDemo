@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/go-faster/errors"
+	"github.com/google/uuid"
 )
 
 func (s *ErrorStatusCode) Error() string {
@@ -14,12 +15,12 @@ func (s *ErrorStatusCode) Error() string {
 
 // Ref: #/components/schemas/AnalyzeResult
 type AnalyzeResult struct {
-	ID       string `json:"id"`
-	Analysis string `json:"analysis"`
+	ID       WidgetId `json:"id"`
+	Analysis string   `json:"analysis"`
 }
 
 // GetID returns the value of ID.
-func (s *AnalyzeResult) GetID() string {
+func (s *AnalyzeResult) GetID() WidgetId {
 	return s.ID
 }
 
@@ -29,7 +30,7 @@ func (s *AnalyzeResult) GetAnalysis() string {
 }
 
 // SetID sets the value of ID.
-func (s *AnalyzeResult) SetID(val string) {
+func (s *AnalyzeResult) SetID(val WidgetId) {
 	s.ID = val
 }
 
@@ -136,38 +137,38 @@ func (o OptInt32) Or(d int32) int32 {
 	return d
 }
 
-// NewOptString returns new OptString with value set to v.
-func NewOptString(v string) OptString {
-	return OptString{
+// NewOptWidgetId returns new OptWidgetId with value set to v.
+func NewOptWidgetId(v WidgetId) OptWidgetId {
+	return OptWidgetId{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptString is optional string.
-type OptString struct {
-	Value string
+// OptWidgetId is optional WidgetId.
+type OptWidgetId struct {
+	Value WidgetId
 	Set   bool
 }
 
-// IsSet returns true if OptString was set.
-func (o OptString) IsSet() bool { return o.Set }
+// IsSet returns true if OptWidgetId was set.
+func (o OptWidgetId) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptString) Reset() {
-	var v string
+func (o *OptWidgetId) Reset() {
+	var v WidgetId
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptString) SetTo(v string) {
+func (o *OptWidgetId) SetTo(v WidgetId) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptString) Get() (v string, ok bool) {
+func (o OptWidgetId) Get() (v WidgetId, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -175,7 +176,7 @@ func (o OptString) Get() (v string, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptString) Or(d string) string {
+func (o OptWidgetId) Or(d WidgetId) WidgetId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -230,13 +231,13 @@ func (o OptWidgetMergePatchUpdateColor) Or(d WidgetMergePatchUpdateColor) Widget
 
 // Ref: #/components/schemas/Widget
 type Widget struct {
-	ID     string      `json:"id"`
+	ID     WidgetId    `json:"id"`
 	Weight int32       `json:"weight"`
 	Color  WidgetColor `json:"color"`
 }
 
 // GetID returns the value of ID.
-func (s *Widget) GetID() string {
+func (s *Widget) GetID() WidgetId {
 	return s.ID
 }
 
@@ -251,7 +252,7 @@ func (s *Widget) GetColor() WidgetColor {
 }
 
 // SetID sets the value of ID.
-func (s *Widget) SetID(val string) {
+func (s *Widget) SetID(val WidgetId) {
 	s.ID = val
 }
 
@@ -306,6 +307,8 @@ func (s *WidgetColor) UnmarshalText(data []byte) error {
 	}
 }
 
+type WidgetId uuid.UUID
+
 // Ref: #/components/schemas/WidgetList
 type WidgetList struct {
 	Items []Widget `json:"items"`
@@ -323,13 +326,13 @@ func (s *WidgetList) SetItems(val []Widget) {
 
 // Ref: #/components/schemas/WidgetMergePatchUpdate
 type WidgetMergePatchUpdate struct {
-	ID     OptString                      `json:"id"`
+	ID     OptWidgetId                    `json:"id"`
 	Weight OptInt32                       `json:"weight"`
 	Color  OptWidgetMergePatchUpdateColor `json:"color"`
 }
 
 // GetID returns the value of ID.
-func (s *WidgetMergePatchUpdate) GetID() OptString {
+func (s *WidgetMergePatchUpdate) GetID() OptWidgetId {
 	return s.ID
 }
 
@@ -344,7 +347,7 @@ func (s *WidgetMergePatchUpdate) GetColor() OptWidgetMergePatchUpdateColor {
 }
 
 // SetID sets the value of ID.
-func (s *WidgetMergePatchUpdate) SetID(val OptString) {
+func (s *WidgetMergePatchUpdate) SetID(val OptWidgetId) {
 	s.ID = val
 }
 

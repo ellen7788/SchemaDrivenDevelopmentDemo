@@ -1,11 +1,13 @@
 package handler_test
 
 import (
+	"context"
 	"encoding/json"
 	"mime"
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/ellen7788/SchemaDrivenDevelopmentDemo/internal/api"
@@ -45,8 +47,60 @@ func TestGetWidgets(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("GET /widgets: decode response: %v", err)
 	}
-	want := []widget{{ID: "1", Weight: 100, Color: "red"}}
+	want := []widget{{ID: "550e8400-e29b-41d4-a716-446655440000", Weight: 100, Color: "red"}}
 	if !slices.Equal(got.Items, want) {
 		t.Errorf("GET /widgets: items = %+v, want %+v", got.Items, want)
+	}
+}
+
+// Accept valid writes so the test exercises ogen's request decoding and validation.
+type validationHandler struct {
+	handler.Handler
+}
+
+func (validationHandler) WidgetsCreate(_ context.Context, req *api.Widget) (*api.Widget, error) {
+	return req, nil
+}
+
+func (validationHandler) WidgetsUpdate(_ context.Context, req *api.WidgetMergePatchUpdate, params api.WidgetsUpdateParams) (*api.Widget, error) {
+	return &api.Widget{ID: params.ID, Weight: req.Weight.Or(10), Color: api.WidgetColorRed}, nil
+}
+
+func TestWidgetRequestValidation(t *testing.T) {
+	t.Parallel()
+
+	srv, err := api.NewServer(&validationHandler{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const id = "550e8400-e29b-41d4-a716-446655440000"
+	const path = "/widgets/" + id
+	for _, tt := range []struct {
+		name, method, path, body string
+		want                     int
+	}{
+		{"create minimum weight", http.MethodPost, "/widgets", `{"id":"` + id + `","weight":1,"color":"red"}`, http.StatusOK},
+		{"create invalid ID", http.MethodPost, "/widgets", `{"id":"1","weight":1,"color":"red"}`, http.StatusBadRequest},
+		{"create zero weight", http.MethodPost, "/widgets", `{"id":"` + id + `","weight":0,"color":"red"}`, http.StatusBadRequest},
+		{"patch invalid path ID", http.MethodPatch, "/widgets/1", `{}`, http.StatusBadRequest},
+		{"patch invalid body ID", http.MethodPatch, path, `{"id":"1"}`, http.StatusBadRequest},
+		{"patch omitted weight", http.MethodPatch, path, `{}`, http.StatusOK},
+		{"patch minimum weight", http.MethodPatch, path, `{"weight":1}`, http.StatusOK},
+		{"patch zero weight", http.MethodPatch, path, `{"weight":0}`, http.StatusBadRequest},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), tt.method, tt.path, strings.NewReader(tt.body))
+			contentType := "application/json"
+			if tt.method == http.MethodPatch {
+				contentType = "application/merge-patch+json"
+			}
+			req.Header.Set("Content-Type", contentType)
+			rec := httptest.NewRecorder()
+			srv.ServeHTTP(rec, req)
+			if rec.Code != tt.want {
+				t.Errorf("status = %d, want %d; body = %s", rec.Code, tt.want, rec.Body)
+			}
+		})
 	}
 }

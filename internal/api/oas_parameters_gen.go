@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"github.com/go-faster/errors"
+	"github.com/google/uuid"
 	"github.com/ogen-go/ogen/conv"
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -16,7 +17,7 @@ import (
 
 // WidgetsAnalyzeParams is parameters of Widgets_analyze operation.
 type WidgetsAnalyzeParams struct {
-	ID string
+	ID WidgetId
 }
 
 func unpackWidgetsAnalyzeParams(packed middleware.Parameters) (params WidgetsAnalyzeParams) {
@@ -25,7 +26,7 @@ func unpackWidgetsAnalyzeParams(packed middleware.Parameters) (params WidgetsAna
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(WidgetId)
 	}
 	return params
 }
@@ -50,17 +51,24 @@ func decodeWidgetsAnalyzeParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.ID = c
+				params.ID = WidgetId(paramsDotIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -81,7 +89,7 @@ func decodeWidgetsAnalyzeParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // WidgetsDeleteParams is parameters of Widgets_delete operation.
 type WidgetsDeleteParams struct {
-	ID string
+	ID WidgetId
 }
 
 func unpackWidgetsDeleteParams(packed middleware.Parameters) (params WidgetsDeleteParams) {
@@ -90,7 +98,7 @@ func unpackWidgetsDeleteParams(packed middleware.Parameters) (params WidgetsDele
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(WidgetId)
 	}
 	return params
 }
@@ -115,17 +123,24 @@ func decodeWidgetsDeleteParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.ID = c
+				params.ID = WidgetId(paramsDotIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -146,7 +161,7 @@ func decodeWidgetsDeleteParams(args [1]string, argsEscaped bool, r *http.Request
 
 // WidgetsReadParams is parameters of Widgets_read operation.
 type WidgetsReadParams struct {
-	ID string
+	ID WidgetId
 }
 
 func unpackWidgetsReadParams(packed middleware.Parameters) (params WidgetsReadParams) {
@@ -155,7 +170,7 @@ func unpackWidgetsReadParams(packed middleware.Parameters) (params WidgetsReadPa
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(WidgetId)
 	}
 	return params
 }
@@ -180,17 +195,24 @@ func decodeWidgetsReadParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.ID = c
+				params.ID = WidgetId(paramsDotIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -211,7 +233,7 @@ func decodeWidgetsReadParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // WidgetsUpdateParams is parameters of Widgets_update operation.
 type WidgetsUpdateParams struct {
-	ID string
+	ID WidgetId
 }
 
 func unpackWidgetsUpdateParams(packed middleware.Parameters) (params WidgetsUpdateParams) {
@@ -220,7 +242,7 @@ func unpackWidgetsUpdateParams(packed middleware.Parameters) (params WidgetsUpda
 			Name: "id",
 			In:   "path",
 		}
-		params.ID = packed[key].(string)
+		params.ID = packed[key].(WidgetId)
 	}
 	return params
 }
@@ -245,17 +267,24 @@ func decodeWidgetsUpdateParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotIDVal uuid.UUID
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToUUID(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.ID = c
+				params.ID = WidgetId(paramsDotIDVal)
 				return nil
 			}(); err != nil {
 				return err
