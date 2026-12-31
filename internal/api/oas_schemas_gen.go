@@ -91,6 +91,58 @@ func (s *ErrorStatusCode) SetResponse(val Error) {
 	s.Response = val
 }
 
+// Ref: #/components/schemas/InventoryItem
+type InventoryItem struct {
+	WarehouseId WarehouseId `json:"warehouseId"`
+	WidgetId    WidgetId    `json:"widgetId"`
+	Quantity    int32       `json:"quantity"`
+}
+
+// GetWarehouseId returns the value of WarehouseId.
+func (s *InventoryItem) GetWarehouseId() WarehouseId {
+	return s.WarehouseId
+}
+
+// GetWidgetId returns the value of WidgetId.
+func (s *InventoryItem) GetWidgetId() WidgetId {
+	return s.WidgetId
+}
+
+// GetQuantity returns the value of Quantity.
+func (s *InventoryItem) GetQuantity() int32 {
+	return s.Quantity
+}
+
+// SetWarehouseId sets the value of WarehouseId.
+func (s *InventoryItem) SetWarehouseId(val WarehouseId) {
+	s.WarehouseId = val
+}
+
+// SetWidgetId sets the value of WidgetId.
+func (s *InventoryItem) SetWidgetId(val WidgetId) {
+	s.WidgetId = val
+}
+
+// SetQuantity sets the value of Quantity.
+func (s *InventoryItem) SetQuantity(val int32) {
+	s.Quantity = val
+}
+
+// Ref: #/components/schemas/InventoryList
+type InventoryList struct {
+	Items []InventoryItem `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *InventoryList) GetItems() []InventoryItem {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *InventoryList) SetItems(val []InventoryItem) {
+	s.Items = val
+}
+
 // NewOptInt32 returns new OptInt32 with value set to v.
 func NewOptInt32(v int32) OptInt32 {
 	return OptInt32{
@@ -131,6 +183,52 @@ func (o OptInt32) Get() (v int32, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt32) Or(d int32) int32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWarehouseId returns new OptWarehouseId with value set to v.
+func NewOptWarehouseId(v WarehouseId) OptWarehouseId {
+	return OptWarehouseId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWarehouseId is optional WarehouseId.
+type OptWarehouseId struct {
+	Value WarehouseId
+	Set   bool
+}
+
+// IsSet returns true if OptWarehouseId was set.
+func (o OptWarehouseId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWarehouseId) Reset() {
+	var v WarehouseId
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWarehouseId) SetTo(v WarehouseId) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWarehouseId) Get() (v WarehouseId, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWarehouseId) Or(d WarehouseId) WarehouseId {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -227,6 +325,49 @@ func (o OptWidgetMergePatchUpdateColor) Or(d WidgetMergePatchUpdateColor) Widget
 		return v
 	}
 	return d
+}
+
+// Ref: #/components/schemas/Warehouse
+type Warehouse struct {
+	ID   WarehouseId `json:"id"`
+	Name string      `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *Warehouse) GetID() WarehouseId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *Warehouse) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *Warehouse) SetID(val WarehouseId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *Warehouse) SetName(val string) {
+	s.Name = val
+}
+
+type WarehouseId uuid.UUID
+
+// Ref: #/components/schemas/WarehouseList
+type WarehouseList struct {
+	Items []Warehouse `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *WarehouseList) GetItems() []Warehouse {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *WarehouseList) SetItems(val []Warehouse) {
+	s.Items = val
 }
 
 // Ref: #/components/schemas/Widget

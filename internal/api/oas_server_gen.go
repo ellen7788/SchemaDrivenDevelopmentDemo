@@ -8,6 +8,18 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// InventoryList implements Inventory_list operation.
+	//
+	// List stock levels, optionally filtered by warehouse.
+	//
+	// GET /inventory
+	InventoryList(ctx context.Context, params InventoryListParams) (*InventoryList, error)
+	// WarehousesList implements Warehouses_list operation.
+	//
+	// List warehouses.
+	//
+	// GET /warehouses
+	WarehousesList(ctx context.Context) (*WarehouseList, error)
 	// WidgetsAnalyze implements Widgets_analyze operation.
 	//
 	// Analyze a widget.

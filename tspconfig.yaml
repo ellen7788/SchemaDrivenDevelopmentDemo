@@ -56,7 +56,7 @@ options:
     #                                                     #    from each member's/variant's `@summary` and `@doc`. Follows the OpenAPI 3.1.1 annotated enumerations pattern.
     #                                                     #    Only supported by OpenAPI 3.1.0 and above; on 3.0.0 the `default` style is used and a warning is reported.
 
-# entrypoint: main.tsp                           # Main TypeSpec file (default: main.tsp)
+entrypoint: typespec/main.tsp
 # extends: ../tspconfig.yaml                     # Extend another config file
 # emit:                                          # Emitter name
 #   - "<emitter-name"

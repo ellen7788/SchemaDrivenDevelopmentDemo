@@ -15,6 +15,77 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// InventoryListParams is parameters of Inventory_list operation.
+type InventoryListParams struct {
+	WarehouseId OptWarehouseId `json:",omitempty,omitzero"`
+}
+
+func unpackInventoryListParams(packed middleware.Parameters) (params InventoryListParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "warehouseId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.WarehouseId = v.(OptWarehouseId)
+		}
+	}
+	return params
+}
+
+func decodeInventoryListParams(args [0]string, argsEscaped bool, r *http.Request) (params InventoryListParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: warehouseId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "warehouseId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotWarehouseIdVal WarehouseId
+				if err := func() error {
+					var paramsDotWarehouseIdValVal uuid.UUID
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToUUID(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotWarehouseIdValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotWarehouseIdVal = WarehouseId(paramsDotWarehouseIdValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WarehouseId.SetTo(paramsDotWarehouseIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "warehouseId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // WidgetsAnalyzeParams is parameters of Widgets_analyze operation.
 type WidgetsAnalyzeParams struct {
 	ID WidgetId

@@ -13,6 +13,24 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// InventoryList implements Inventory_list operation.
+//
+// List stock levels, optionally filtered by warehouse.
+//
+// GET /inventory
+func (UnimplementedHandler) InventoryList(ctx context.Context, params InventoryListParams) (r *InventoryList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehousesList implements Warehouses_list operation.
+//
+// List warehouses.
+//
+// GET /warehouses
+func (UnimplementedHandler) WarehousesList(ctx context.Context) (r *WarehouseList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WidgetsAnalyze implements Widgets_analyze operation.
 //
 // Analyze a widget.

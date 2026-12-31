@@ -10,6 +10,8 @@ import (
 	"github.com/ellen7788/SchemaDrivenDevelopmentDemo/internal/api"
 )
 
+var sampleWidgetID = api.WidgetId(uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"))
+
 type Handler struct {
 	api.UnimplementedHandler
 }
@@ -17,7 +19,7 @@ type Handler struct {
 func (h *Handler) WidgetsList(ctx context.Context) (*api.WidgetList, error) {
 	return &api.WidgetList{
 		Items: []api.Widget{
-			{ID: api.WidgetId(uuid.MustParse("550e8400-e29b-41d4-a716-446655440000")), Weight: 100, Color: api.WidgetColorRed},
+			{ID: sampleWidgetID, Weight: 100, Color: api.WidgetColorRed},
 		},
 	}, nil
 }

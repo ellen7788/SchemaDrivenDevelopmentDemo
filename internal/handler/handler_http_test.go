@@ -6,6 +6,7 @@ import (
 	"mime"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -100,6 +101,51 @@ func TestWidgetRequestValidation(t *testing.T) {
 			srv.ServeHTTP(rec, req)
 			if rec.Code != tt.want {
 				t.Errorf("status = %d, want %d; body = %s", rec.Code, tt.want, rec.Body)
+			}
+		})
+	}
+}
+
+func TestWarehouseAndInventory(t *testing.T) {
+	t.Parallel()
+
+	srv, err := api.NewServer(&handler.Handler{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const warehouseID = "da115c28-8183-4b32-98de-15a04a7610de"
+	const widgetID = "550e8400-e29b-41d4-a716-446655440000"
+	const inventory = `{"items":[{"warehouseId":"` + warehouseID + `","widgetId":"` + widgetID + `","quantity":12}]}`
+	for _, tt := range []struct {
+		path   string
+		status int
+		body   string
+	}{
+		{"/warehouses", http.StatusOK, `{"items":[{"id":"` + warehouseID + `","name":"Tokyo"}]}`},
+		{"/inventory", http.StatusOK, inventory},
+		{"/inventory?warehouseId=" + warehouseID, http.StatusOK, inventory},
+		{"/inventory?warehouseId=" + widgetID, http.StatusOK, `{"items":[]}`},
+		{"/inventory?warehouseId=invalid", http.StatusBadRequest, ""},
+	} {
+		t.Run(tt.path, func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, tt.path, nil)
+			rec := httptest.NewRecorder()
+			srv.ServeHTTP(rec, req)
+			if rec.Code != tt.status {
+				t.Fatalf("status = %d, want %d; body = %s", rec.Code, tt.status, rec.Body)
+			}
+			if tt.body != "" {
+				var got, want any
+				if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+					t.Fatal(err)
+				}
+				if err := json.Unmarshal([]byte(tt.body), &want); err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(got, want) {
+					t.Errorf("body = %s, want %s", rec.Body, tt.body)
+				}
 			}
 		})
 	}

@@ -11,10 +11,10 @@ import (
 )
 
 var (
-	rn4AllowedHeaders = map[string]string{
+	rn8AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn2AllowedHeaders = map[string]string{
+	rn6AllowedHeaders = map[string]string{
 		"PATCH": "Content-Type",
 	}
 )
@@ -58,78 +58,58 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/widgets"
+		case '/': // Prefix: "/"
 
-			if l := len("/widgets"); len(elem) >= l && elem[0:l] == "/widgets" {
+			if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 				elem = elem[l:]
 			} else {
 				break
 			}
 
 			if len(elem) == 0 {
-				switch r.Method {
-				case "GET":
-					s.handleWidgetsListRequest([0]string{}, elemIsEscaped, w, r)
-				case "POST":
-					s.handleWidgetsCreateRequest([0]string{}, elemIsEscaped, w, r)
-				default:
-					s.notAllowed(w, r, notAllowedParams{
-						allowedMethods: "GET,POST",
-						allowedHeaders: rn4AllowedHeaders,
-						acceptPost:     "application/json",
-						acceptPatch:    "",
-					})
-				}
-
-				return
+				break
 			}
 			switch elem[0] {
-			case '/': // Prefix: "/"
+			case 'i': // Prefix: "inventory"
 
-				if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+				if l := len("inventory"); len(elem) >= l && elem[0:l] == "inventory" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
-				// Param: "id"
-				// Match until "/"
-				idx := strings.IndexByte(elem, '/')
-				if idx < 0 {
-					idx = len(elem)
-				}
-				args[0] = elem[:idx]
-				elem = elem[idx:]
-
 				if len(elem) == 0 {
+					// Leaf node.
 					switch r.Method {
-					case "DELETE":
-						s.handleWidgetsDeleteRequest([1]string{
-							args[0],
-						}, elemIsEscaped, w, r)
 					case "GET":
-						s.handleWidgetsReadRequest([1]string{
-							args[0],
-						}, elemIsEscaped, w, r)
-					case "PATCH":
-						s.handleWidgetsUpdateRequest([1]string{
-							args[0],
-						}, elemIsEscaped, w, r)
+						s.handleInventoryListRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "DELETE,GET,PATCH",
-							allowedHeaders: rn2AllowedHeaders,
+							allowedMethods: "GET",
+							allowedHeaders: nil,
 							acceptPost:     "",
-							acceptPatch:    "application/merge-patch+json",
+							acceptPatch:    "",
 						})
 					}
 
 					return
 				}
-				switch elem[0] {
-				case '/': // Prefix: "/analyze"
 
-					if l := len("/analyze"); len(elem) >= l && elem[0:l] == "/analyze" {
+			case 'w': // Prefix: "w"
+
+				if l := len("w"); len(elem) >= l && elem[0:l] == "w" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "arehouses"
+
+					if l := len("arehouses"); len(elem) >= l && elem[0:l] == "arehouses" {
 						elem = elem[l:]
 					} else {
 						break
@@ -138,13 +118,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch r.Method {
-						case "POST":
-							s.handleWidgetsAnalyzeRequest([1]string{
-								args[0],
-							}, elemIsEscaped, w, r)
+						case "GET":
+							s.handleWarehousesListRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "POST",
+								allowedMethods: "GET",
 								allowedHeaders: nil,
 								acceptPost:     "",
 								acceptPatch:    "",
@@ -152,6 +130,106 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						}
 
 						return
+					}
+
+				case 'i': // Prefix: "idgets"
+
+					if l := len("idgets"); len(elem) >= l && elem[0:l] == "idgets" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch r.Method {
+						case "GET":
+							s.handleWidgetsListRequest([0]string{}, elemIsEscaped, w, r)
+						case "POST":
+							s.handleWidgetsCreateRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "GET,POST",
+								allowedHeaders: rn8AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "DELETE":
+								s.handleWidgetsDeleteRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							case "GET":
+								s.handleWidgetsReadRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							case "PATCH":
+								s.handleWidgetsUpdateRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "DELETE,GET,PATCH",
+									allowedHeaders: rn6AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "application/merge-patch+json",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/analyze"
+
+							if l := len("/analyze"); len(elem) >= l && elem[0:l] == "/analyze" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "POST":
+									s.handleWidgetsAnalyzeRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "POST",
+										allowedHeaders: nil,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						}
+
 					}
 
 				}
@@ -244,93 +322,58 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/widgets"
+		case '/': // Prefix: "/"
 
-			if l := len("/widgets"); len(elem) >= l && elem[0:l] == "/widgets" {
+			if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 				elem = elem[l:]
 			} else {
 				break
 			}
 
 			if len(elem) == 0 {
-				switch method {
-				case "GET":
-					r.name = WidgetsListOperation
-					r.summary = ""
-					r.operationID = "Widgets_list"
-					r.operationGroup = ""
-					r.pathPattern = "/widgets"
-					r.args = args
-					r.count = 0
-					return r, true
-				case "POST":
-					r.name = WidgetsCreateOperation
-					r.summary = ""
-					r.operationID = "Widgets_create"
-					r.operationGroup = ""
-					r.pathPattern = "/widgets"
-					r.args = args
-					r.count = 0
-					return r, true
-				default:
-					return
-				}
+				break
 			}
 			switch elem[0] {
-			case '/': // Prefix: "/"
+			case 'i': // Prefix: "inventory"
 
-				if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+				if l := len("inventory"); len(elem) >= l && elem[0:l] == "inventory" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
-				// Param: "id"
-				// Match until "/"
-				idx := strings.IndexByte(elem, '/')
-				if idx < 0 {
-					idx = len(elem)
-				}
-				args[0] = elem[:idx]
-				elem = elem[idx:]
-
 				if len(elem) == 0 {
+					// Leaf node.
 					switch method {
-					case "DELETE":
-						r.name = WidgetsDeleteOperation
-						r.summary = ""
-						r.operationID = "Widgets_delete"
-						r.operationGroup = ""
-						r.pathPattern = "/widgets/{id}"
-						r.args = args
-						r.count = 1
-						return r, true
 					case "GET":
-						r.name = WidgetsReadOperation
+						r.name = InventoryListOperation
 						r.summary = ""
-						r.operationID = "Widgets_read"
+						r.operationID = "Inventory_list"
 						r.operationGroup = ""
-						r.pathPattern = "/widgets/{id}"
+						r.pathPattern = "/inventory"
 						r.args = args
-						r.count = 1
-						return r, true
-					case "PATCH":
-						r.name = WidgetsUpdateOperation
-						r.summary = ""
-						r.operationID = "Widgets_update"
-						r.operationGroup = ""
-						r.pathPattern = "/widgets/{id}"
-						r.args = args
-						r.count = 1
+						r.count = 0
 						return r, true
 					default:
 						return
 					}
 				}
-				switch elem[0] {
-				case '/': // Prefix: "/analyze"
 
-					if l := len("/analyze"); len(elem) >= l && elem[0:l] == "/analyze" {
+			case 'w': // Prefix: "w"
+
+				if l := len("w"); len(elem) >= l && elem[0:l] == "w" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "arehouses"
+
+					if l := len("arehouses"); len(elem) >= l && elem[0:l] == "arehouses" {
 						elem = elem[l:]
 					} else {
 						break
@@ -339,18 +382,131 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch method {
-						case "POST":
-							r.name = WidgetsAnalyzeOperation
+						case "GET":
+							r.name = WarehousesListOperation
 							r.summary = ""
-							r.operationID = "Widgets_analyze"
+							r.operationID = "Warehouses_list"
 							r.operationGroup = ""
-							r.pathPattern = "/widgets/{id}/analyze"
+							r.pathPattern = "/warehouses"
 							r.args = args
-							r.count = 1
+							r.count = 0
 							return r, true
 						default:
 							return
 						}
+					}
+
+				case 'i': // Prefix: "idgets"
+
+					if l := len("idgets"); len(elem) >= l && elem[0:l] == "idgets" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						switch method {
+						case "GET":
+							r.name = WidgetsListOperation
+							r.summary = ""
+							r.operationID = "Widgets_list"
+							r.operationGroup = ""
+							r.pathPattern = "/widgets"
+							r.args = args
+							r.count = 0
+							return r, true
+						case "POST":
+							r.name = WidgetsCreateOperation
+							r.summary = ""
+							r.operationID = "Widgets_create"
+							r.operationGroup = ""
+							r.pathPattern = "/widgets"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+					switch elem[0] {
+					case '/': // Prefix: "/"
+
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						// Param: "id"
+						// Match until "/"
+						idx := strings.IndexByte(elem, '/')
+						if idx < 0 {
+							idx = len(elem)
+						}
+						args[0] = elem[:idx]
+						elem = elem[idx:]
+
+						if len(elem) == 0 {
+							switch method {
+							case "DELETE":
+								r.name = WidgetsDeleteOperation
+								r.summary = ""
+								r.operationID = "Widgets_delete"
+								r.operationGroup = ""
+								r.pathPattern = "/widgets/{id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							case "GET":
+								r.name = WidgetsReadOperation
+								r.summary = ""
+								r.operationID = "Widgets_read"
+								r.operationGroup = ""
+								r.pathPattern = "/widgets/{id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							case "PATCH":
+								r.name = WidgetsUpdateOperation
+								r.summary = ""
+								r.operationID = "Widgets_update"
+								r.operationGroup = ""
+								r.pathPattern = "/widgets/{id}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/analyze"
+
+							if l := len("/analyze"); len(elem) >= l && elem[0:l] == "/analyze" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "POST":
+									r.name = WidgetsAnalyzeOperation
+									r.summary = ""
+									r.operationID = "Widgets_analyze"
+									r.operationGroup = ""
+									r.pathPattern = "/widgets/{id}/analyze"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
 					}
 
 				}

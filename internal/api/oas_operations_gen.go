@@ -6,6 +6,8 @@ package api
 type OperationName = string
 
 const (
+	InventoryListOperation  OperationName = "InventoryList"
+	WarehousesListOperation OperationName = "WarehousesList"
 	WidgetsAnalyzeOperation OperationName = "WidgetsAnalyze"
 	WidgetsCreateOperation  OperationName = "WidgetsCreate"
 	WidgetsDeleteOperation  OperationName = "WidgetsDelete"

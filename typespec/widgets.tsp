@@ -1,7 +1,6 @@
 import "@typespec/http";
 
 using Http;
-@service(#{ title: "Widget Service" })
 namespace DemoService;
 
 @format("uuid")
@@ -16,12 +15,6 @@ model Widget {
 
 model WidgetList {
   items: Widget[];
-}
-
-@error
-model Error {
-  code: int32;
-  message: string;
 }
 
 model AnalyzeResult {
